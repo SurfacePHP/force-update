@@ -5,6 +5,10 @@
 <p align="center"><strong>Check the installed Android build against your minimum supported version.</strong></p>
 
 <p align="center">
+  <a href="https://packagist.org/packages/surfacephp/force-update"><img alt="Packagist downloads" src="https://img.shields.io/packagist/dt/surfacephp/force-update?style=flat-square&amp;logo=packagist"></a>
+</p>
+
+<p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#usage">Usage</a> ·
   <a href="src/ForceUpdate.php">PHP API</a> ·
