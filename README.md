@@ -25,6 +25,9 @@ composer require surfacephp/force-update
 
 Rebuild your Android app (API 33+).
 
+The iOS development backend compares integer `CFBundleVersion` values.
+Set `SURFACE_APP_STORE_ID` to your numeric App Store ID to enable `openStore()`.
+
 ## Usage
 
 Compare the installed `versionCode` with build 42 before offering a Play Store link:
