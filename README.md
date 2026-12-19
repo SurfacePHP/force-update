@@ -53,3 +53,8 @@ Minimum Android build check and Play Store handoff. Supply your trusted minimum 
 ## Sponsors
 
 **Fully funded by [Layeron](https://layeron.dev).** · [Open Collective](https://opencollective.com/surfacephp) · [Become a sponsor](https://github.com/SurfacePHP/surface#sponsors)
+
+
+## Desktop support
+
+Rebuild the desktop plugin for each release with SURFACE_APP_BUILD (positive integer) and SURFACE_UPDATE_URL (HTTPS download page) set at Cargo build time. Install this app-specific binary in the project plugin cache. check compares integer builds; openStore opens the configured page without installing anything.
