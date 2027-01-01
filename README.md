@@ -2,7 +2,7 @@
   <a href="https://github.com/SurfacePHP/surface"><img src="docs/banner.svg" alt="SurfacePHP Force Update" width="100%"></a>
 </p>
 
-<p align="center"><strong>Check the installed Android build against your minimum supported version.</strong></p>
+<p align="center"><strong>Check the installed build against your minimum supported version.</strong></p>
 
 <p align="center">
   <a href="https://packagist.org/packages/surfacephp/force-update"><img alt="Packagist downloads" src="https://img.shields.io/packagist/dt/surfacephp/force-update?style=flat-square&amp;logo=packagist"></a>
@@ -19,14 +19,22 @@
 
 ## Installation
 
+With the local 1.0.0 kit, run `surface plugin add force-update` in
+the app directory. With Composer:
+
 ```sh
 composer require surfacephp/force-update
 ```
 
 Rebuild your Android app (API 33+).
 
-The iOS development backend compares integer `CFBundleVersion` values.
-Set `SURFACE_APP_STORE_ID` to your numeric App Store ID to enable `openStore()`.
+The iOS development backend compares positive integer `CFBundleVersion`
+values. Dotted build strings are rejected. Set `SURFACE_APP_STORE_ID` to
+your positive decimal App Store ID when building to enable `openStore()`.
+Call it in the foreground. A declined handoff returns `false`; no response
+within 15 seconds rejects the request. The SDK's `tests/apple-callbacks.php
+--package force-update` tests the comparison and handoff without opening
+the store.
 
 ## Usage
 
@@ -35,9 +43,12 @@ Compare the installed `versionCode` with build 42 before offering a Play Store l
 ```php
 use Surface\ForceUpdate\ForceUpdate;
 
-ForceUpdate::check(minimum: 42)->then(function (array $build): void {
-    echo $build['required'] ? 'Update required' : 'Supported';
-});
+ForceUpdate::check(minimum: 42)->then(
+    static function (array $build): void {
+        echo $build['required'] ? 'Update required' : 'Supported';
+    },
+    static fn (Throwable $e) => error_log('Cannot check the installed build'),
+);
 ```
 
 <details>
@@ -57,4 +68,22 @@ Minimum Android build check and Play Store handoff. Supply your trusted minimum 
 
 ## Desktop support
 
-Rebuild the desktop plugin for each release with SURFACE_APP_BUILD (positive integer) and SURFACE_UPDATE_URL (HTTPS download page) set at Cargo build time. Install this app-specific binary in the project plugin cache. check compares integer builds; openStore opens the configured page without installing anything.
+On Linux, Windows and macOS the local 1.0.0 CLI writes the app's build
+number and public download page next to the selected library. Configure the
+environment when building or running the app from the CLI. Example on Linux:
+
+```sh
+SURFACE_APP_BUILD=42 SURFACE_UPDATE_URL=https://example.org/download \
+  surface build . ../Example
+```
+
+Use positive integer build numbers and an HTTPS URL without credentials.
+These values ship in the bundle and must be public. `check()` and
+`openStore()` reject a missing build and missing page respectively. Call
+`openStore()` from a user action, and handle a rejected request if the system
+cannot open a browser. A successful handoff leaves installation to the user.
+
+Migration: existing libraries compiled with the same Cargo variables retain
+their defaults. To use one binary for several apps, update the SDK and this
+package together, remove the old override from your project plugin cache and
+rebuild each app with its own settings. The PHP signatures are unchanged.
